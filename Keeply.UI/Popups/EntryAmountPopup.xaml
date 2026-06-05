@@ -1,0 +1,41 @@
+<toolkit:Popup
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:system="clr-namespace:System;assembly=mscorlib"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:TypeArguments="system:Double"
+    x:Class="Keeply.UI.Popups.EntryAmountPopup">
+    <VerticalStackLayout
+        Padding="20"
+        Spacing="10"
+        BackgroundColor="White"
+        WidthRequest="300">
+        <Label
+            Text="Введите количество:" />
+        <HorizontalStackLayout
+            Spacing="10"
+            HorizontalOptions="Center">
+            <Entry
+                x:Name="AmountEntry"
+                Text="1" 
+                Keyboard="Numeric"
+                MinimumHeightRequest="40"
+                BackgroundColor="White"
+                HorizontalTextAlignment="Center"
+                MinimumWidthRequest="70"/>
+            <Label
+                Text="{Binding StringMeasure}" 
+                VerticalOptions="Center"
+                FontSize="16"
+                Margin="0,0,0,5"/>
+        </HorizontalStackLayout>
+        <Label
+            x:Name="ErrorLabel"
+            Text="неверное количество"
+            TextColor="Red"
+            IsVisible="False" />
+        <Button
+            Text="ОК"
+            Clicked="OnOkClicked" />
+    </VerticalStackLayout>
+</toolkit:Popup>

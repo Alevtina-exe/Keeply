@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewmodels="clr-namespace:Keeply.ViewModels.Auth;assembly=Keeply.ViewModels"
+    x:Class="Keeply.UI.Pages.Auth.SignInPage"
+    x:DataType="viewmodels:SignInViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="20"
+            Spacing="5"
+            VerticalOptions="Center">
+
+            <Label
+                Text="Вход в аккаунт"
+                Style="{StaticResource Headline}"
+                HorizontalOptions="Center"
+                Margin="0,0,0,20" />
+
+            <Label
+                Text="Почтовый адрес"
+                Style="{StaticResource SignUpLabel}" />
+            <Entry
+                Placeholder="Введите почтовый адрес..."
+                Text="{Binding Email, Mode=TwoWay}"
+                Style="{StaticResource SignUpEntry}"
+                Keyboard="Email" />
+            <Label
+                Text="Неверный формат почты"
+                TextColor="Red"
+                FontSize="12"
+                IsVisible="{Binding IsEmailInvalid}" />
+
+            <Label
+                Text="Пароль"
+                Style="{StaticResource SignUpLabel}" />
+            <Grid>
+                <Entry
+                    Placeholder="Введите пароль..."
+                    IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InvertedBoolConverter}}"
+                    Text="{Binding Password, Mode=TwoWay}"
+                    Style="{StaticResource SignUpPicker}" />
+
+                <ImageButton
+                    Source="{Binding EyeIcon}"
+                    Command="{Binding TogglePasswordVisibilityCommand}"
+                    HorizontalOptions="End"
+                    WidthRequest="40"
+                    Padding="10"
+                    BackgroundColor="Transparent" />
+            </Grid>
+            <Label
+                Text="Пароль не может быть пустым"
+                TextColor="Red"
+                FontSize="12"
+                IsVisible="{Binding IsPasswordInvalid}" />
+
+            <Button
+                Text="Войти"
+                Command="{Binding SignInCommand}"
+                Margin="0,20,0,0" />
+
+            <HorizontalStackLayout
+                HorizontalOptions="Center"
+                Margin="0,5"
+                Spacing="5">
+                <Label
+                    Text="Нет аккаунта?" />
+                <Label
+                    Text="Зарегестрироваться"
+                    FontFamily="InterTightSemibold">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToSignUpPageCommand}" />
+                    </Label.GestureRecognizers>
+                </Label> 
+            </HorizontalStackLayout>
+
+            <Label
+                Text="Неверная почта или пароль"
+                TextColor="Red"
+                FontSize="12"
+                HorizontalOptions="Center"
+                IsVisible="{Binding IsErrorMessageVisible}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

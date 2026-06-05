@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Keeply.Core.Entities;assembly=Keeply.Core"
+    xmlns:viewmodels="clr-namespace:Keeply.ViewModels.Inventory;assembly=Keeply.ViewModels"
+    xmlns:converters="clr-namespace:Keeply.UI.Converters"
+    x:Class="Keeply.UI.Pages.Inventory.InventoryView"
+    x:DataType="viewmodels:InventoryViewModel"
+    Loaded="InventoryViewLoaded">
+
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:PercentageToColorConverter
+                x:Key="PercentageToColorConverter" />
+            <converters:NotNullToBoolConverter
+                x:Key="NotNullToBoolConverter" />
+            <converters:ExpiryToColorConverter
+                x:Key="ExpiryToColorConverter" />
+            <converters:ExpiryToBoolConverter
+                x:Key="ExpiryToBoolConverter" />
+            <converters:InvertedBoolConverter
+                x:Key="InvertedBoolConverter" />
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <Grid
+        RowDefinitions="Auto, *">
+
+        <Grid
+            Grid.Row="0"
+            RowDefinitions="Auto,*"
+            ColumnDefinitions="*, Auto, Auto"
+            ColumnSpacing="8"
+            Padding="10, 10, 10, 5">
+
+            <Border
+                Grid.Column="0"
+                Grid.Row="1"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="{StaticResource EntryBackground}"
+                BackgroundColor="White"
+                HeightRequest="45">
+                <Entry
+                    Text="{Binding SearchText}"
+                    Placeholder="Поиск..."
+                    VerticalOptions="Center"
+                    Margin="-1" />
+            </Border>
+            <ImageButton
+                Grid.Column="0"
+                Grid.Row="1"
+                Source="search_icon.png"
+                Command="{Binding SearchCommand}"
+                HorizontalOptions="End"
+                VerticalOptions="Center"
+                WidthRequest="15"
+                HeightRequest="15"
+                Padding="5"
+                Margin="0,0,2,0"
+                Background="Transparent" />
+            <Label
+                Grid.Column="1"
+                Grid.Row="0"
+                Text="Сортировать по:"
+                FontSize="10"
+                Margin="20,0,0,0"
+                HorizontalOptions="Start" />
+            <Border
+                Grid.Column="1"
+                Grid.Row="1"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="{StaticResource EntryBackground}"
+                HeightRequest="45">
+                <Picker
+                    SelectedIndex="{Binding SelectedFilterIndex}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    WidthRequest="150"
+                    Margin="-1">
+                    <Picker.ItemsSource>
+                        <x:Array
+                            Type="{x:Type x:String}">
+                            <x:String>названию</x:String>
+                            <x:String>сроку годности</x:String>
+                            <x:String>остатку</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Border>
+
+            <ImageButton
+                Grid.Column="2"
+                Grid.Row="1"
+                Source="{Binding SortIcon}"
+                Command="{Binding ToggleSortOrderCommand}"
+                VerticalOptions="Center"
+                WidthRequest="32"
+                HeightRequest="32"
+                Padding="5"
+                Background="Transparent" />
+        </Grid>
+
+        <RefreshView
+            Grid.Row="1"
+            IsRefreshing="{Binding IsRefreshing}"
+            Command="{Binding LoadItemsCommand}">
+            <Grid>
+                <CollectionView
+                    ItemsSource="{Binding FilteredItems}"
+                    SelectionMode="Single"
+                    SelectedItem="{Binding SelectedItem}"
+                    SelectionChangedCommand="{Binding SelectionChangedCommand}"
+                    SelectionChangedCommandParameter="{Binding SelectedItem}"
+                    Margin="10,0,10,10">
+
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout
+                            Orientation="Vertical"
+                            Span="2"
+                            HorizontalItemSpacing="6"
+                            VerticalItemSpacing="6" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate
+                            x:DataType="models:InventoryItem">
+                            <Border
+                                Stroke="{Binding ., Converter={StaticResource ExpiryToColorConverter}}"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 12"
+                                HeightRequest="140">
+                                <Grid>
+                                    <Image
+                                        Source="{Binding Product.ImageUrl}"
+                                        Aspect="AspectFill" />
+
+                                    <BoxView
+                                        VerticalOptions="End"
+                                        HeightRequest="60">
+                                        <BoxView.Background>
+                                            <LinearGradientBrush
+                                                EndPoint="0,1">
+                                                <GradientStop
+                                                    Color="Transparent"
+                                                    Offset="0" />
+                                                <GradientStop
+                                                    Color="#CC000000"
+                                                    Offset="1" />
+                                            </LinearGradientBrush>
+                                        </BoxView.Background>
+                                    </BoxView>
+
+                                    <VerticalStackLayout
+                                        VerticalOptions="End"
+                                        HorizontalOptions="Center"
+                                        Padding="5"
+                                        Spacing="1">
+                                        <Label
+                                            Text="{Binding Product.Name}"
+                                            TextColor="White"
+                                            FontAttributes="Bold"
+                                            FontSize="12"
+                                            LineBreakMode="TailTruncation"
+                                            HorizontalTextAlignment="Center" />
+                                        <Label
+                                            Text="{Binding Product.Brand}"
+                                            TextColor="#DDD"
+                                            FontSize="10"
+                                            LineBreakMode="TailTruncation"
+                                            HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+
+                                    <Border
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Start"
+                                        Margin="4"
+                                        Padding="4,2"
+                                        BackgroundColor="{Binding ., Converter={StaticResource ExpiryToColorConverter}}"
+                                        StrokeShape="RoundRectangle 4"
+                                        IsVisible="{Binding ExpiresAt, Converter={StaticResource NotNullToBoolConverter}}">
+                                        <Label
+                                            Text="{Binding ExpiryStatus}"
+                                            TextColor="White"
+                                            FontSize="9"
+                                            LineBreakMode="NoWrap" />
+                                    </Border>
+
+                                    <ImageButton
+                                        Source="add_icon_transparent.png"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:InventoryViewModel}}, Path=AddItemToShoplistCommand}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="Start"
+                                        Padding="5"
+                                        Margin="0,0,5,0"
+                                        WidthRequest="40"
+                                        HeightRequest="40"
+                                        Background="Transparent">
+
+                                        <ImageButton.Shadow>
+                                            <Shadow
+                                                Brush="Black"
+                                                Offset="0,2"
+                                                Radius="3"
+                                                Opacity="0.5" />
+                                        </ImageButton.Shadow>
+
+                                    </ImageButton>
+
+                                    <ImageButton
+                                        Source="delete_icon.png"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:InventoryViewModel}}, Path=DeleteItemCommand}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Start"
+                                        IsVisible="{Binding ., Converter={StaticResource ExpiryToBoolConverter}}"
+                                        Padding="5"
+                                        Margin="0,10,0,0"
+                                        WidthRequest="80"
+                                        HeightRequest="80"
+                                        Background="Transparent">
+
+                                        <ImageButton.Shadow>
+                                            <Shadow
+                                                Brush="Black"
+                                                Offset="0,10"
+                                                Radius="10"
+                                                Opacity="0.5" />
+                                        </ImageButton.Shadow>
+
+                                    </ImageButton>
+
+                                    <ProgressBar
+                                        Progress="{Binding LeftPercent}"
+                                        VerticalOptions="End"
+                                        ProgressColor="{Binding LeftPercent, Converter={StaticResource PercentageToColorConverter}}"
+                                        HeightRequest="6"
+                                        ScaleY="2" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <ImageButton
+                    Source="add_icon.png"
+                    Command="{Binding GoToAddPageCommand}"
+                    MaximumWidthRequest="50"
+                    Background="Transparent"
+                    VerticalOptions="End"
+                    HorizontalOptions="Center"
+                    Margin="0,0,0,15" />
+            </Grid>
+        </RefreshView>
+    </Grid>
+</ContentView>

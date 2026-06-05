@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:Keeply.UI.Converters"
+             xmlns:models="clr-namespace:Keeply.ViewModels.Models;assembly=Keeply.ViewModels"
+             xmlns:viewmodels="clr-namespace:Keeply.ViewModels.Inventory;assembly=Keeply.ViewModels"
+             x:Class="Keeply.UI.Pages.Inventory.ShopListView"
+             x:DataType="viewmodels:ShopListViewModel"
+             Loaded="ShopListViewLoaded">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:NotNullToBoolConverter
+                x:Key="NotNullToBoolConverter" />
+            <converters:ExpiryToColorConverter
+                x:Key="ExpiryToColorConverter" />
+            <converters:ExpiryToBoolConverter
+                x:Key="ExpiryToBoolConverter" />
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <Grid
+        RowDefinitions="Auto, *">
+
+        <Grid
+            Grid.Row="0"
+            RowDefinitions="Auto,*"
+            ColumnDefinitions="*, Auto, Auto"
+            ColumnSpacing="8"
+            Padding="10, 10, 10, 5"
+            Margin="0,0,0,5">
+
+            <Border
+                Grid.Column="0"
+                Grid.Row="1"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="{StaticResource EntryBackground}"
+                BackgroundColor="White"
+                HeightRequest="45">
+                <Entry
+                    Text="{Binding SearchText}"
+                    Placeholder="Поиск..."
+                    VerticalOptions="Center"
+                    Margin="-1"
+                    />
+            </Border>
+            <ImageButton
+                Grid.Column="0"
+                Grid.Row="1"
+                Source="search_icon.png"
+                Command="{Binding SearchCommand}"
+                HorizontalOptions="End"
+                VerticalOptions="Center"
+                WidthRequest="15"
+                HeightRequest="15"
+                Padding="5"
+                Margin="0,0,2,0"
+                Background="Transparent" />
+            <Label
+                Grid.Column="1"
+                Grid.Row="0"
+                Text="Сортировать по:"
+                FontSize="10"
+                Margin="20,0,0,0"
+                HorizontalOptions="Start" />
+            <Border
+                Grid.Column="1"
+                Grid.Row="1"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="{StaticResource EntryBackground}"
+                HeightRequest="45">
+                <Picker
+                    SelectedIndex="{Binding SelectedFilterIndex}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    WidthRequest="150"
+                    Margin="-1">
+                    <Picker.ItemsSource>
+                        <x:Array
+                            Type="{x:Type x:String}">
+                            <x:String>умолчанию</x:String>
+                            <x:String>названию</x:String>
+                            <x:String>дате добавления</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Border>
+
+            <ImageButton
+                Grid.Column="2"
+                Grid.Row="1"
+                Source="{Binding SortIcon}"
+                Command="{Binding ToggleSortOrderCommand}"
+                VerticalOptions="Center"
+                WidthRequest="32"
+                HeightRequest="32"
+                Padding="5"
+                Background="Transparent" />
+        </Grid>
+
+        <Grid
+            Grid.Row="1"
+            RowDefinitions="*,Auto"
+            ColumnDefinitions="*,*">
+            <CollectionView
+                Grid.Row="0"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                ItemsSource="{Binding FilteredItems}"
+                SelectionMode="Single"
+                SelectedItem="{Binding SelectedItem}"
+                SelectionChangedCommand="{Binding SelectionChangedCommand}"
+                SelectionChangedCommandParameter="{Binding SelectedItem}"
+                Margin="-5,0,-5,10">
+
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout
+                        Orientation="Vertical"
+                        Span="1" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate
+                        x:DataType="models:ShopListItemVm">
+                        <Border
+                            StrokeThickness="1"
+                            StrokeShape="Rectangle"
+                            Stroke="{StaticResource LightCoffeeBrown}"
+                            HeightRequest="80"
+                            Padding="10">
+                            <Grid
+                                ColumnDefinitions="Auto,*,Auto,Auto"
+                                RowDefinitions="*,*"
+                                ColumnSpacing="10">
+
+                                <CheckBox
+                                    Grid.Column="0"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="2"
+                                    Margin="10,0,0,0"
+                                    IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+
+                                <Label
+                                    Grid.Column="1"
+                                    Grid.Row="0"
+                                    Text="{Binding Product.Name}"
+                                    FontAttributes="Bold"
+                                    FontSize="20"
+                                    LineBreakMode="TailTruncation"
+                                    HorizontalOptions="Start"
+                                    VerticalOptions="End">
+                                    <Label.Triggers>
+                                        <DataTrigger
+                                            TargetType="Label"
+                                            Binding="{Binding IsChecked}"
+                                            Value="True">
+                                            <Setter
+                                                Property="TextDecorations"
+                                                Value="Strikethrough" />
+                                        </DataTrigger>
+                                        <DataTrigger
+                                            TargetType="Label"
+                                            Binding="{Binding IsChecked}"
+                                            Value="False">
+                                            <Setter
+                                                Property="TextDecorations"
+                                                Value="None" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label
+                                    Grid.Column="1"
+                                    Grid.Row="1"
+                                    Text="{Binding Product.Brand}"
+                                    FontSize="14"
+                                    LineBreakMode="TailTruncation"
+                                    HorizontalOptions="Start"
+                                    VerticalOptions="Start"/>
+
+                                <Entry
+                                    Grid.Column="2"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="2"
+                                    MinimumHeightRequest="40"
+                                    MaximumHeightRequest="40"
+                                    WidthRequest="50"
+                                    HorizontalTextAlignment="Center"
+                                    IsEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                    Text="{Binding Amount, Mode=TwoWay}" />
+
+                                <Label
+                                    Grid.Column="3"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="2"
+                                    VerticalOptions="Center"
+                                    WidthRequest="20"
+                                    Margin="0,0,20,5"
+                                    Text="{Binding StringMeasure}" />
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button
+                Grid.Column="0"
+                Grid.Row="1"
+                Text="добавить выбранное в инвентарь"
+                BackgroundColor="{StaticResource LightCoffeeBrown}"
+                Command="{Binding AddSelectedCommand}"
+                HeightRequest="50"
+                CornerRadius="0"
+                Margin="0,20,0,0" 
+                VerticalOptions="End"/>
+            <Button
+                Grid.Column="1"
+                Grid.Row="1"
+                Text="удалить выбранное"
+                Command="{Binding DeleteSelectedItems}"
+                HeightRequest="50"
+                CornerRadius="0"
+                Margin="0,5,0,0" 
+                VerticalOptions="End"/>
+        </Grid>
+    </Grid>
+</ContentView>

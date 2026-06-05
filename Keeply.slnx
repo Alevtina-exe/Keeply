@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Keeply.Core/Keeply.Core.csproj" Id="e62144de-eff2-4a91-a19e-b30a497735ff" />
+  <Project Path="Keeply.Data/Keeply.Data.csproj" Id="cc44b8f8-7f89-4d26-938d-42908f519eb2" />
+  <Project Path="Keeply.Tests/Keeply.Tests.csproj" Id="27f1867d-81f9-4428-b3a8-af7bc2142cdf" />
+  <Project Path="Keeply.UI/Keeply.UI.csproj" />
+  <Project Path="Keeply.ViewModels/Keeply.ViewModels.csproj" Id="2b9c54c7-97df-4947-8ace-fc5668554c74" />
+</Solution>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Keeply.ViewModels.Inventory;assembly=Keeply.ViewModels"
+    x:Class="Keeply.UI.Pages.Inventory.AddProductPage"
+    x:DataType="vm:AddProductViewModel"
+    Title="Новый продукт">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout
+                Padding="20,0"
+                Spacing="15"
+                Margin="0,0,0,100">
+
+                <Border
+                    StrokeShape="RoundRectangle 15"
+                    HeightRequest="150"
+                    HorizontalOptions="Center"
+                    WidthRequest="150"
+                    StrokeThickness="0">
+                    <Grid>
+                        <Image
+                            Source="{Binding ImageUrl}"
+                            Aspect="AspectFill" />
+                        <Button
+                            Text="ДОБАВИТЬ ФОТО"
+                            Command="{Binding SelectPhotoCommand}"
+                            VerticalOptions="End"
+                            BackgroundColor="#AA000000"
+                            TextColor="White"
+                            FontSize="11"
+                            HeightRequest="35" />
+                    </Grid>
+                </Border>
+
+                <Label
+                    Text="Основная информация"
+                    FontFamily="InterTightBold"
+                    FontSize="20" />
+
+                <Entry
+                    Placeholder="Название"
+                    Text="{Binding Name}" />
+                <Entry
+                    Placeholder="Бренд (опционально)"
+                    Text="{Binding Brand}" />
+
+                <Label
+                    Text="Количество"
+                    FontFamily="InterTightSemibold"
+                    FontSize="16"
+                    Margin="0,10,0,0" />
+
+                <Grid
+                    ColumnDefinitions="*,Auto,Auto,*,Auto"
+                    RowDefinitions="Auto,*"
+                    ColumnSpacing="10">
+
+                    <Label
+                        Grid.Column="0"
+                        Grid.Row="0"
+                        Text="Осталось"
+                        FontSize="12"
+                        Opacity="0.7" />
+                    <Entry
+                        Grid.Column="0"
+                        Grid.Row="1"
+                        Text="{Binding CurrentQuantity}"
+                        Keyboard="Numeric" />
+
+                    <Picker
+                        Grid.Column="1"
+                        Grid.Row="1"
+                        ItemsSource="{Binding MeasureOptions}"
+                        SelectedItem="{Binding StringMeasure, Mode=TwoWay}"
+                        WidthRequest="80"
+                        HeightRequest="20" />
+
+                    <Label
+                        Text="/"
+                        Grid.Column="2"
+                        Grid.Row="1"
+                        FontSize="36"
+                        VerticalOptions="End"
+                        HorizontalOptions="Center" />
+
+                    <Label
+                        Grid.Column="3"
+                        Grid.Row="0"
+                        Text="Всего"
+                        FontSize="12"
+                        Opacity="0.7" />
+                    <Entry
+                        Grid.Column="3"
+                        Grid.Row="1"
+                        Text="{Binding InitialQuantity}"
+                        Keyboard="Numeric" />
+
+                    <Picker
+                        Grid.Column="4"
+                        Grid.Row="1"
+                        ItemsSource="{Binding MeasureOptions}"
+                        SelectedItem="{Binding StringMeasure, Mode=TwoWay}"
+                        WidthRequest="80"
+                        HeightRequest="20" />
+                </Grid>
+
+                <Label
+                    Text="Срок годности:"
+                    FontFamily="InterTightSemibold"
+                    FontSize="16"
+                    Margin="0,10,0,0" />
+
+                <Grid
+                    ColumnDefinitions="*,*"
+                    RowDefinitions="Auto,Auto">
+
+                    <VerticalStackLayout
+                        Grid.Column="0"
+                        Grid.Row="0"
+                        Spacing="2"
+                        IsEnabled="{Binding IsChecked, Source={x:Reference ManufacturedCheckBox}, Converter={StaticResource InvertedBoolConverter}}">
+                        <Label
+                            Text="Дата изготовления"
+                            FontSize="12"
+                            Opacity="0.6" />
+                        <DatePicker
+                            MinimumDate="2018-01-01"
+                            MaximumDate="{Binding Now}"
+                            Date="{Binding ManufacturedAt}" />
+                    </VerticalStackLayout>
+
+                    <HorizontalStackLayout
+                        Grid.Column="0"
+                        Grid.Row="1"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <CheckBox
+                            x:Name="ManufacturedCheckBox"
+                            IsChecked="{Binding DontSpecifyManufactured}" />
+                        <Label
+                            Text="Не указывать"
+                            Margin="-10,0,0,0"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Grid.Row="0"
+                        Spacing="2"
+                        IsEnabled="{Binding IsChecked, Source={x:Reference ExpiresCheckBox}, Converter={StaticResource InvertedBoolConverter}}">
+
+                        <Label
+                            Text="Годен до"
+                            FontSize="12"
+                            Opacity="0.6" />
+                        <DatePicker
+                            Date="{Binding ExpiresAt}"
+                            MinimumDate="{Binding Now}" />
+                    </VerticalStackLayout>
+
+                    <HorizontalStackLayout
+                        Grid.Column="1"
+                        Grid.Row="1"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <CheckBox
+                            x:Name="ExpiresCheckBox"
+                            IsChecked="{Binding DontSpecifyExpires}" />
+                        <Label
+                            Text="Не указывать"
+                            Margin="-10,0,0,0"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout
+            VerticalOptions="End"
+            BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1E}">
+
+            <Label
+                Text="Количество 'Осталось' не может превышать 'Всего'"
+                TextColor="Red"
+                FontSize="12"
+                HorizontalOptions="Center"
+                Margin="0,0,0,5"
+                IsVisible="{Binding HasQuantityError}" />
+
+            <Button
+                Text="Добавить"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="0"
+                Command="{Binding SaveCommand}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,227 @@
+<toolkit:Popup
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Keeply.ViewModels.Models;assembly=Keeply.ViewModels"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:converters="clr-namespace:Keeply.UI.Converters"
+    xmlns:vm="clr-namespace:Keeply.ViewModels.Inventory;assembly=Keeply.ViewModels"
+    x:Class="Keeply.UI.Popups.EntryInventoryItemsPopup"
+    x:DataType="vm:EntryInventoryItemsViewModel">
+
+    <toolkit:Popup.Resources>
+        <ResourceDictionary>
+            <converters:MeasureToDescriptionConverter
+                x:Key="MeasureToDescriptionConverter" />
+        </ResourceDictionary>
+    </toolkit:Popup.Resources>
+
+    <Grid
+        Padding="15"
+        RowSpacing="10"
+        RowDefinitions="Auto,Auto,*,Auto"
+        WidthRequest="650"
+        HeightRequest="500">
+
+        <Label
+            Grid.Row="0"
+            VerticalOptions="Start"
+            HorizontalOptions="End"
+            Text="×"
+            FontSize="24"
+            Margin="-10,-20"
+            >
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding CancelCommand}" />
+            </Label.GestureRecognizers>
+        </Label>
+
+        <Label
+            Grid.Row="1"
+            Text="Введите сроки годности выбранных продуктов:"
+            FontFamily="InterTightSemibold"
+            FontSize="16"
+            Margin="0,0,0,5" />
+
+        <CollectionView
+            Grid.Row="2"
+            ItemsSource="{Binding Items}"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout
+                    Orientation="Vertical"
+                    Span="1"
+                    VerticalItemSpacing="5" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate
+                    x:DataType="models:EntryInventoryItemVm">
+                    <VerticalStackLayout>
+                        <Border
+                            StrokeShape="Rectangle"
+                            Stroke="Transparent"
+                            StrokeThickness="0"
+                            Padding="5,5">
+                            <Grid
+                                ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+                                ColumnSpacing="15">
+                                
+                                <VerticalStackLayout
+                                    Grid.Column="0"
+                                    VerticalOptions="Center"
+                                    Spacing="2">
+
+                                    <Label
+                                        Text="{Binding Product.Name}"
+                                        FontFamily="InterTightSemibold"
+                                        FontSize="20"
+                                        LineBreakMode="TailTruncation" />
+
+                                    <Label
+                                        Text="{Binding Product.Brand}"
+                                        FontSize="16"
+                                        Opacity="0.6"
+                                        LineBreakMode="TailTruncation">
+                                        <Label.Triggers>
+                                            <DataTrigger
+                                                TargetType="Label"
+                                                Binding="{Binding Product.Brand}"
+                                                Value="{x:Null}">
+                                                <Setter
+                                                    Property="IsVisible"
+                                                    Value="False" />
+                                            </DataTrigger>
+                                            <DataTrigger
+                                                TargetType="Label"
+                                                Binding="{Binding Product.Brand}"
+                                                Value="">
+                                                <Setter
+                                                    Property="IsVisible"
+                                                    Value="False" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+
+                                    <VerticalStackLayout.Triggers>
+                                        <DataTrigger
+                                            TargetType="VerticalStackLayout"
+                                            Binding="{Binding Product.Brand}"
+                                            Value="{x:Null}">
+                                            <Setter
+                                                Property="Spacing"
+                                                Value="0" />
+                                        </DataTrigger>
+                                        <DataTrigger
+                                            TargetType="VerticalStackLayout"
+                                            Binding="{Binding Product.Brand}"
+                                            Value="">
+                                            <Setter
+                                                Property="Spacing"
+                                                Value="0" />
+                                        </DataTrigger>
+                                    </VerticalStackLayout.Triggers>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout
+                                    Grid.Column="1"
+                                    Spacing="0"
+                                    WidthRequest="130">
+                                    <Label
+                                        Text="Дата изготовления:"
+                                        FontSize="11"
+                                        Margin="0,0,0,2"
+                                        Opacity="0.7" />
+                                    <DatePicker
+                                        IsEnabled="{Binding IsManufacturedEnabled}"
+                                        MaximumDate="{Binding Source={RelativeSource AncestorType={x:Type vm:EntryInventoryItemsViewModel}}, Path=Now}"
+                                        MinimumHeightRequest="36"
+                                        MaximumHeightRequest="36"
+                                        Margin="0,0,0,-5"
+                                        Date="{Binding ManufacturedAt}" />
+                                    <HorizontalStackLayout
+                                        Spacing="2"
+                                        HorizontalOptions="Center">
+                                        <CheckBox
+                                            IsChecked="{Binding DontSpecifyManufactured}"
+                                            Scale="0.8"
+                                            Margin="-10,0,0,0" />
+                                        <Label
+                                            Text="Не указ."
+                                            FontSize="13"
+                                            VerticalOptions="Center"
+                                            Margin="-12,0,0,0" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout
+                                    Grid.Column="2"
+                                    Spacing="0"
+                                    WidthRequest="130">
+                                    <Label
+                                        Text="Годен до:"
+                                        FontSize="11"
+                                        Margin="0,0,0,2"
+                                        Opacity="0.7" />
+                                    <DatePicker
+                                        IsEnabled="{Binding IsExpiryEnabled}"
+                                        MinimumDate="{Binding Source={RelativeSource AncestorType={x:Type vm:EntryInventoryItemsViewModel}}, Path=Now}"
+                                        MinimumHeightRequest="36"
+                                        MaximumHeightRequest="36"
+                                        Margin="0,0,0,-5"
+                                        Date="{Binding ExpiresAt}" />
+                                    <HorizontalStackLayout
+                                        Spacing="2"
+                                        HorizontalOptions="Center">
+                                        <CheckBox
+                                            IsChecked="{Binding DontSpecifyExpires}"
+                                            Scale="0.8"
+                                            Margin="-10,0,0,0"/>
+                                        <Label
+                                            Text="Не указ."
+                                            FontSize="13"
+                                            VerticalOptions="Center"
+                                            Margin="-12,0,0,0" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <Entry
+                                    Grid.Column="3"
+                                    MinimumHeightRequest="36"
+                                    MaximumHeightRequest="36"
+                                    WidthRequest="50"
+                                    HorizontalTextAlignment="Center"
+                                    VerticalOptions="Center"
+                                    Keyboard="Numeric"
+                                    Margin="0,0,0,25"
+                                    Text="{Binding InitialQuantity, Mode=TwoWay}" />
+
+                                <Label
+                                    Grid.Column="4"
+                                    VerticalOptions="Center"
+                                    Margin="0,0,0,27"
+                                    WidthRequest="30"
+                                    FontSize="14"
+                                    Text="{Binding Product.Measure, Converter={StaticResource MeasureToDescriptionConverter}}" />
+
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            Stroke="{StaticResource LightCoffeeBrown}"
+                            StrokeThickness="1"
+                            HeightRequest="1"
+                            Margin="0,-10,0,0"/>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button
+            Grid.Row="3"
+            Text="OK"
+            HeightRequest="45"
+            Command="{Binding ClosePopupCommand}"
+            Margin="0,0,0,30"/>
+    </Grid>
+</toolkit:Popup>

@@ -1,0 +1,60 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Keeply.ViewModels;assembly=Keeply.ViewModels"
+    xmlns:invpages="clr-namespace:Keeply.UI.Pages.Inventory"
+    xmlns:authpages="clr-namespace:Keeply.UI.Pages.Auth"
+    xmlns:selectors="clr-namespace:Keeply.UI.Selectors"
+    xmlns:models="clr-namespace:Keeply.ViewModels.Containers;assembly=Keeply.ViewModels"
+    x:Class="Keeply.UI.Pages.MainDashboardPage"
+    x:Name="MainPage"
+    x:DataType="vm:MainDashboardViewModel">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <DataTemplate
+                x:Key="ShopTemplate"
+                x:DataType="models:PageContainer">
+                <invpages:ShopListView
+                    BindingContext="{Binding ViewModel}" />
+            </DataTemplate>
+
+            <DataTemplate
+                x:Key="InventoryTemplate"
+                x:DataType="models:PageContainer">
+                <invpages:InventoryView
+                    BindingContext="{Binding ViewModel}" />
+            </DataTemplate>
+
+            <DataTemplate
+                x:Key="ProfileTemplate"
+                x:DataType="models:PageContainer">
+                <authpages:ProfileView
+                    BindingContext="{Binding ViewModel}" />
+            </DataTemplate>
+
+            <selectors:MainViewSelector
+                x:Key="MainViewSelector"
+                ShopTemplate="{StaticResource ShopTemplate}"
+                InventoryTemplate="{StaticResource InventoryTemplate}"
+                ProfileTemplate="{StaticResource ProfileTemplate}" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+        <CarouselView
+            x:Name="MyCarousel"
+            Loop="False"
+            IndicatorView="PageIndicator"
+            ItemTemplate="{StaticResource MainViewSelector}"
+            ItemsSource="{Binding Pages}" />
+
+        <IndicatorView
+            x:Name="PageIndicator"
+            HorizontalOptions="Center"
+            VerticalOptions="Start"
+            Margin="0,0,0,20"
+            SelectedIndicatorColor="{StaticResource CoffeeBrown}"
+            IndicatorColor="LightGray" />
+    </Grid>
+</ContentPage>
